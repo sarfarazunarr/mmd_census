@@ -679,6 +679,14 @@ body {
   overflow: hidden;
 }
 
+.modal-box form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
 /* --- FULL SCREEN FORM MODAL STYLE --- */
 .modal-full {
   width: 100% !important;
