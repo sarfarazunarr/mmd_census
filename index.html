@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MMD Census - Offline Household Registry</title>
+
+  <!-- PWA Manifest & Theme -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#10142a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MMD Census">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="index.css">
+  <!-- Google Fonts - Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- App Shell -->
+  <div class="app-container">
+
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-wrapper">
+          <img src="icon.svg" alt="MMD Census Logo" class="app-logo">
+        </div>
+        <div class="brand-text">
+          <h1>MMD Census</h1>
+          <p class="subtitle">Offline Household Registry</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- PWA Install Button (Hidden by default) -->
+        <button id="install-btn" class="btn btn-primary btn-install" style="display: none;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Install</span>
+        </button>
+
+        <!-- Status Badge -->
+        <div id="connection-status" class="status-badge status-online">
+          <span class="status-dot"></span>
+          <span class="status-text">Online</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Content Sections -->
+    <main class="app-main">
+
+      <!-- View Pane 1: Households Dashboard -->
+      <section id="view-dashboard" class="view-pane active">
+        
+        <!-- Single Metrics Card -->
+        <div class="single-metric-container">
+          <div class="metric-card metric-families">
+            <div class="card-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+            </div>
+            <div class="card-content">
+              <span class="card-label">No of Families</span>
+              <h2 id="metric-total-families" class="card-value-large">0</h2>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search controls -->
+        <div class="controls-container">
+          <div class="search-box">
+            <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="search-input" placeholder="Search by Head Name, Code, or Address...">
+          </div>
+        </div>
+
+        <div class="section-title-wrapper">
+          <h2>Registered Households</h2>
+        </div>
+
+        <!-- Families List Container -->
+        <div class="list-container" id="families-list-container">
+          <!-- Dynamically populated empty state -->
+          <div class="empty-state">
+            <div class="empty-icon">🏠</div>
+            <h3>No households registered yet</h3>
+            <p>Click the "+" button to register your first family record.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- View Pane 2: Database Backup & Sync (Separate Page) -->
+      <section id="view-exchange" class="view-pane">
+        <div class="section-title-wrapper">
+          <h2>Database Management</h2>
+        </div>
+        
+        <div class="exchange-card">
+          <div class="exchange-card-header">
+            <h3>Export Data</h3>
+            <p>Export all registered household and census data locally.</p>
+          </div>
+          <div class="exchange-actions-vertical">
+            <button id="btn-export-csv" class="btn btn-primary btn-with-icon btn-full">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+              <span>Export Flat CSV (Excel)</span>
+            </button>
+            
+            <button id="btn-export-json" class="btn btn-secondary btn-with-icon btn-full">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Export JSON Database</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="exchange-card" style="margin-top: 1rem;">
+          <div class="exchange-card-header">
+            <h3>Import Data</h3>
+            <p>Load census backup JSON file to overwrite or merge data.</p>
+          </div>
+          <div class="exchange-actions-vertical">
+            <button id="btn-trigger-import" class="btn btn-secondary btn-with-icon btn-full">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span>Import JSON File</span>
+            </button>
+            <input type="file" id="import-file-input" accept=".json" style="display: none;">
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="view-tabs">
+      <button id="tab-dashboard" class="tab-button active" data-target="view-dashboard">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span>Households</span>
+      </button>
+      <button id="tab-exchange" class="tab-button" data-target="view-exchange">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <span>Export / Sync</span>
+      </button>
+    </nav>
+
+    <!-- Floating Action Button (FAB) -->
+    <button id="floating-add-btn" class="fab-btn" aria-label="Add Family Record">
+      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+    </button>
+
+  </div>
+
+  <!-- MODAL: ADD RECORD (MULTISTEP FORM - FULL SCREEN) -->
+  <div id="modal-add-family" class="modal-overlay">
+    <div class="modal-box modal-full">
+      <div class="modal-header">
+        <h2>Register New Household</h2>
+        <button class="modal-close-x" data-close="modal-add-family">&times;</button>
+      </div>
+      
+      <!-- Wizard Step Indicators -->
+      <div class="wizard-progress">
+        <div class="progress-line">
+          <div id="wizard-progress-bar" class="progress-line-fill" style="width: 0%;"></div>
+        </div>
+        <div class="step-node active" data-step="1">
+          <div class="node-circle">1</div>
+          <span class="node-label">Household</span>
+        </div>
+        <div class="step-node" data-step="2">
+          <div class="node-circle">2</div>
+          <span class="node-label">Members</span>
+        </div>
+        <div class="step-node" data-step="3">
+          <div class="node-circle">3</div>
+          <span class="node-label">Summary</span>
+        </div>
+      </div>
+
+      <form id="form-add-family" autocomplete="off">
+        <div class="modal-body">
+          
+          <!-- STEP 1: Basic Information -->
+          <div id="step-pane-1" class="step-pane active">
+            <div class="form-group">
+              <label for="family-code">Family Code</label>
+              <input type="text" id="family-code" readonly class="input-readonly" value="FAM-0001" tabindex="-1">
+              <p class="field-hint">Automatically generated unique identifier</p>
+            </div>
+            
+            <div class="form-group">
+              <label for="family-head-name">Family Head Name</label>
+              <input type="text" id="family-head-name" required placeholder="Full name of family head">
+            </div>
+            
+            <div class="form-group">
+              <label for="house-address">House Address</label>
+              <textarea id="house-address" rows="3" required placeholder="Complete home address (street, block, area)"></textarea>
+            </div>
+          </div>
+
+          <!-- STEP 2: Family Members Form -->
+          <div id="step-pane-2" class="step-pane">
+            <div class="sub-section-header">
+              <h3>Added Members (<span id="temp-members-count">0</span>)</h3>
+            </div>
+            
+            <!-- Dynamic Added Members List -->
+            <div id="temp-members-list" class="temp-members-list">
+              <div class="no-members-added">
+                <p>No members added to this family yet. Use the form below to add members.</p>
+              </div>
+            </div>
+
+            <div class="member-subform-card">
+              <div class="card-header-small">
+                <h4>Add Family Member</h4>
+              </div>
+              <div class="card-body-small">
+                
+                <!-- Input fields (Full Width) -->
+                <div class="form-group">
+                  <label for="mem-name">Member Name</label>
+                  <input type="text" id="mem-name" placeholder="Full name of member">
+                </div>
+                <div class="form-group">
+                  <label for="mem-fname">Father's Name (F.Name)</label>
+                  <input type="text" id="mem-fname" placeholder="Father's name">
+                </div>
+                <div class="form-group">
+                  <label for="mem-cnic">CNIC Number</label>
+                  <input type="text" id="mem-cnic" placeholder="e.g. 37405-1234567-1">
+                </div>
+                <div class="form-group">
+                  <label for="mem-mobile">Mobile Number</label>
+                  <input type="tel" id="mem-mobile" placeholder="e.g. 0300-1234567">
+                </div>
+
+                <!-- Selectable / Dynamic fields (1/2 Width Grid) -->
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="mem-gender">Gender</label>
+                    <div class="select-wrapper">
+                      <select id="mem-gender">
+                        <option value="" disabled selected>Select</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="mem-dob">Date of Birth</label>
+                    <input type="date" id="mem-dob">
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="mem-blood">Blood Group</label>
+                    <div class="select-wrapper">
+                      <select id="mem-blood">
+                        <option value="" disabled selected>Select</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="mem-marital">Marital Status</label>
+                    <div class="select-wrapper">
+                      <select id="mem-marital">
+                        <option value="" disabled selected>Select</option>
+                        <option value="Single">Single</option>
+                        <option value="Married">Married</option>
+                        <option value="Widowed">Widowed</option>
+                        <option value="Divorced">Divorced</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="mem-education">Education</label>
+                    <div class="select-wrapper">
+                      <select id="mem-education">
+                        <option value="" disabled selected>Select</option>
+                        <option value="Uneducated">Uneducated</option>
+                        <option value="Primary">Primary</option>
+                        <option value="Secondary">Secondary</option>
+                        <option value="Matric">Matric</option>
+                        <option value="Intermediate">Intermediate</option>
+                        <option value="Bachelors">Bachelors</option>
+                        <option value="Masters">Masters</option>
+                        <option value="Ph.D">Ph.D</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="mem-professional">Profession</label>
+                    <div class="select-wrapper">
+                      <select id="mem-professional">
+                        <option value="" disabled selected>Select</option>
+                        <option value="Job">Job / Employed</option>
+                        <option value="Business">Business Owner</option>
+                        <option value="Housewife">Housewife</option>
+                        <option value="Student">Student</option>
+                        <option value="Child">Child (No Job)</option>
+                        <option value="Unemployed">Unemployed</option>
+                        <option value="Retired">Retired</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="mem-disability">Disability (If Any)</label>
+                    <div class="select-wrapper">
+                      <select id="mem-disability">
+                        <option value="None">None / Healthy</option>
+                        <option value="Physical">Physical Disability</option>
+                        <option value="Visual">Visual Impairment</option>
+                        <option value="Hearing">Hearing Impairment</option>
+                        <option value="Mental">Mental Disability</option>
+                        <option value="Other">Other Chronic Disability</option>
+                      </select>
+                    </div>
+                  </div>
+                  <!-- Spacer column to keep the selectable field 1/2 width -->
+                  <div></div>
+                </div>
+
+                <button type="button" id="btn-add-temp-member" class="btn btn-secondary btn-full btn-with-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>Add Member to List</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3: Summary / Calculations Verification -->
+          <div id="step-pane-3" class="step-pane">
+            <div class="summary-box">
+              <div class="summary-section">
+                <h5>Household Details</h5>
+                <p><strong>Family Code:</strong> <span id="summary-family-code">FAM-0001</span></p>
+                <p><strong>Head Name:</strong> <span id="summary-head-name">-</span></p>
+                <p><strong>Address:</strong> <span id="summary-address">-</span></p>
+              </div>
+
+              <!-- Summary Computations -->
+              <div class="summary-metrics">
+                <div class="s-metric">
+                  <span class="s-val" id="summary-total-members">0</span>
+                  <span class="s-lbl">Members</span>
+                </div>
+                <div class="s-metric">
+                  <span class="s-val" id="summary-male-count">0</span>
+                  <span class="s-lbl">Males</span>
+                </div>
+                <div class="s-metric">
+                  <span class="s-val" id="summary-female-count">0</span>
+                  <span class="s-lbl">Females</span>
+                </div>
+                <div class="s-metric">
+                  <span class="s-val" id="summary-children-count">0</span>
+                  <span class="s-lbl">Children</span>
+                </div>
+              </div>
+
+              <div class="summary-section">
+                <h5>Registered Members Review</h5>
+                <div id="summary-members-preview" class="summary-members-preview">
+                  <!-- Members list preview -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        
+        <div class="modal-footer">
+          <!-- Back button (hidden on step 1) -->
+          <button type="button" id="btn-wizard-prev" class="btn btn-secondary" style="visibility: hidden;">Back</button>
+          
+          <div class="footer-right-buttons">
+            <button type="button" id="btn-wizard-cancel" class="btn btn-secondary" data-close="modal-add-family">Cancel</button>
+            <button type="button" id="btn-wizard-next" class="btn btn-primary">Continue</button>
+            <!-- Submit button (hidden initially) -->
+            <button type="submit" id="btn-wizard-submit" class="btn btn-primary" style="display: none;">Save Census Record</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: FAMILY DETAIL VIEW (FULL SCREEN) -->
+  <div id="modal-family-detail" class="modal-overlay">
+    <div class="modal-box modal-detail modal-full">
+      <div class="modal-header">
+        <h2>Household Census Details</h2>
+        <button class="modal-close-x" data-close="modal-family-detail">&times;</button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Header Info Card -->
+        <div class="detail-header-card">
+          <span id="detail-family-code" class="category-badge badge-census">FAM-0001</span>
+          <h1 id="detail-head-name">Family Head Name</h1>
+          <p class="detail-address-text" id="detail-address">House Address Detail</p>
+        </div>
+
+        <!-- Household Statistics Breakdown (Grid of 3) -->
+        <div class="detail-stats-container">
+          <div class="detail-stat-card">
+            <span class="stat-card-label">Members</span>
+            <span class="stat-card-value" id="detail-total-members">0</span>
+          </div>
+          <div class="detail-stat-card">
+            <span class="stat-card-label">Males / Females</span>
+            <span class="stat-card-value" id="detail-genders-count">0 / 0</span>
+          </div>
+          <div class="detail-stat-card">
+            <span class="stat-card-label">Children (&lt;18)</span>
+            <span class="stat-card-value" id="detail-children-count">0</span>
+          </div>
+        </div>
+
+        <!-- Members Detailed Registry List -->
+        <div class="detail-members-section">
+          <h3>Members Registry (<span id="detail-members-count-header">0</span>)</h3>
+          <div id="detail-members-list" class="detail-members-list">
+            <!-- Populated with full member details -->
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button id="btn-delete-family" class="btn btn-danger btn-with-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            <line x1="10" y1="11" x2="10" y2="17"></line>
+            <line x1="14" y1="11" x2="14" y2="17"></line>
+          </svg>
+          <span>Delete Record</span>
+        </button>
+        <button type="button" class="btn btn-secondary" data-close="modal-family-detail">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+
+</html>
